@@ -16,7 +16,7 @@ from docx import Document
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from sentence_transformers import SentenceTransformer
+
 
 
 # DOWNLOAD NLTK DATASETS
@@ -35,7 +35,7 @@ stemmer = PorterStemmer()
 lemmatizer = WordNetLemmatizer()
 
 # Semantic Similarity Model
-semantic_model = SentenceTransformer("all-MiniLM-L6-v2")
+
 
 
 # FASTAPI APPLICATION
@@ -410,26 +410,20 @@ def calculate_tfidf_similarity(
 
 
 # STEP 6: SEMANTIC SIMILARITY
+
 def calculate_semantic_similarity(
     job_description: str,
     resume_text: str
 ) -> float:
-
-    embeddings = semantic_model.encode(
-        [job_description, resume_text],
-        convert_to_numpy=True,
-        normalize_embeddings=True
+    """
+    Lightweight fallback using TF-IDF similarity.
+    No Sentence Transformer or PyTorch required.
+    """
+    return calculate_tfidf_similarity(
+        job_description,
+        resume_text
     )
 
-    similarity = cosine_similarity(
-        embeddings[0:1],
-        embeddings[1:2]
-    )[0][0]
-
-    # Keep the score between 0 and 1
-    similarity = max(0.0, min(1.0, float(similarity)))
-
-    return similarity
 
 
 # STEP 7: COMPLETE MATCHING ALGORITHM
@@ -470,8 +464,7 @@ def calculate_match(job_description: str, resume_text: str):
 
     # FINAL MATCH SCORE
     score = (
-        (tfidf_similarity * 0.30) +
-        (semantic_similarity * 0.40) +
+        (tfidf_similarity * 0.70) +
         (skill_score * 0.30)
     ) * 100
 

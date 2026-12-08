@@ -5,8 +5,6 @@ python-multipart
 pypdf
 python-docx
 scikit-learn
-sentence-transformers
-torch
 spacy
 nltk
 
